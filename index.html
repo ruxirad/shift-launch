@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shift Launch // Unify Consulting</title>
+  <!-- Montserrat Font Loading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,900;1,400;1,900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* RESET & BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #143250;
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* SCROLL CONTROLS */
+    body.snap-scroll {
+      scroll-snap-type: y mandatory;
+      overflow-y: auto;
+    }
+
+    /* TYPOGRAPHY */
+    h1, h2, h3, .headline-large {
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    h1 {
+      font-size: clamp(3.5rem, 8vw, 6.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .subhead-italic {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-style: italic;
+      color: #1DC2BB;
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      line-height: 1.4;
+      margin-bottom: 2rem;
+    }
+
+    .body-lead {
+      font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+      max-width: 38rem;
+      margin-bottom: 2.5rem;
+      opacity: 0.9;
+    }
+
+    b, strong, .emphasis {
+      font-weight: 900;
+      color: #FCED1E;
+    }
+
+    /* NAVIGATION */
+    .nav-label {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: #FFFFFF;
+      z-index: 100;
+      text-transform: uppercase;
+    }
+
+    /* BUTTONS */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 2.5rem;
+      border: 2px solid #1DC2BB;
+      background: transparent;
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      background-color: #1DC2BB;
+      color: #143250;
+      box-shadow: 0 0 20px rgba(29, 194, 187, 0.4);
+    }
+
+    .btn-pill:disabled {
+      border-color: rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.25);
+      cursor: not-allowed;
+    }
+
+    .btn-small {
+      padding: 0.6rem 1.5rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* LAYOUT FRAMEWORK */
+    .screen {
+      position: relative;
+      min-height: 100vh;
+      width: 100vw;
+      padding: 7rem 2rem 4rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* Handle dynamic rendering showing/hiding screens smoothly */
+    .screen.hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* QUESTION STATE & CARDS */
+    .question-block {
+      margin-bottom: 3.5rem;
+    }
+
+    .question-title {
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .option-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .option-card:hover {
+      border-color: rgba(29, 194, 187, 0.5);
+      background: rgba(29, 194, 187, 0.02);
+    }
+
+    .option-card.selected {
+      border-color: #1DC2BB;
+      background: rgba(29, 194, 187, 0.08);
+    }
+
+    .option-text {
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .option-card.selected .option-text {
+      font-weight: 400;
+    }
+
+    /* ACTION PLAN SCREEN STYLES */
+    .plan-wrapper {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .plan-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scenario-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .scenario-badge {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      margin-top: 3rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 2.5rem;
+    }
+
+    @media (min-width: 850px) {
+      .plan-grid {
+        grid-template-columns: 2fr 1fr;
+        gap: 4rem;
+      }
+    }
+
+    .plan-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .timeline-phase {
+      position: relative;
+      padding-left: 2rem;
+      border-left: 2px solid rgba(29, 194, 187, 0.3);
+    }
+
+    .timeline-phase::before {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 0.35rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1DC2BB;
+    }
+
+    .phase-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #1DC2BB;
+      margin-bottom: 0.5rem;
+    }
+
+    .phase-content {
+      font-size: 1.05rem;
+      opacity: 0.95;
+    }
+
+    .plan-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .sidebar-block h4 {
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 0.5rem;
+    }
+
+    .sidebar-block p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    /* BLOCKQUOTE STYLES */
+    blockquote {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid #FCED1E;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+    }
+
+    /* FOOTER */
+    .site-footer {
+      text-align: center;
+      padding: 3rem 1rem 1.5rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      opacity: 0.4;
+      text-transform: uppercase;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      margin-top: auto;
+      width: 100%;
+    }
+
+    /* UTILITIES */
+    .mt-4 { margin-top: 2rem; }
+    .mb-4 { margin-bottom: 2rem; }
+    .text-muted { font-size: 0.9rem; opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SCREEN 1: INTRO ================= -->
+  <section id="screen-intro" class="screen">
+    <div class="nav-label">SHIFT LAUNCH // V1.0</div>
+    <div class="container">
+      <h1>SHIFT LAUNCH</h1>
+      <div class="subhead-italic">Your personalized path to running a client Shift Happens session.</div>
+      <p class="body-lead">Answer three questions. Get your action plan. Start this week.</p>
+      <button class="btn-pill" onclick="navigateTo('screen-questions')">LET'S GO &rarr;</button>
+    </div>
+  </section>
+
+
+  <!-- ================= SCREEN 2: QUESTIONS ================= -->
+  <section id="screen-questions" class="screen hidden">
+    <div class="nav-label">YOUR SITUATION</div>
+    <div class="container">
+      <h2 class="mb-4">THREE QUESTIONS. ONE PLAN.</h2>
+      
+      <!-- Q1 -->
+      <div class="question-block">
+        <div class="question-title">1. Who are you in this relationship?</div>
+        <div class="card-grid">
+          <div class="option-card" data-q="q1" data-val="A" onclick="selectOption(this)">
+            <div class="option-text">I'm embedded in an active client engagement — in the work with them daily</div>
+          </div>
+          <div class="option-card" data-q="q1" data-val="B" onclick="selectOption(this)">
+            <div class="option-text">I'm the account manager — I hold the relationship and check in regularly</div>
+          </div>
+          <div class="option-card" data-q="q1" data-val="C" onclick="selectOption(this)">
+            <div class="option-text">I'm in BD — I'm building or rekindling a client relationship</div>
+          </div>
+          <div class="option-card" data-q="q1" data-val="D" onclick="selectOption(this)">
+            <div class="option-text">I'm a practice or team lead — helping my team activate with their accounts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question-block">
+        <div class="question-title">2. What's your client situation right now?</div>
+        <div class="card-grid">
+          <div class="option-card" data-q="q2" data-val="A" onclick="selectOption(this)">
+            <div class="option-text">I've already heard one of the trigger phrases — they're ready for this conversation</div>
+          </div>
+          <div class="option-card" data-q="q2" data-val="B" onclick="selectOption(this)">
+            <div class="option-text">I have a relationship where this would land but I haven't opened the door yet</div>
+          </div>
+          <div class="option-card" data-q="q2" data-val="C" onclick="selectOption(this)">
+            <div class="option-text">I don't have a specific client in mind yet — I want to be ready when the moment comes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question-block">
+        <div class="question-title">3. When can you realistically run a session?</div>
+        <div class="card-grid">
+          <div class="option-card" data-q="q3" data-val="A" onclick="selectOption(this)">
+            <div class="option-text">In the next two weeks — I have a window or I can make one</div>
+          </div>
+          <div class="option-card" data-q="q3" data-val="B" onclick="selectOption(this)">
+            <div class="option-text">In the next month — I need to warm it up first</div>
+          </div>
+          <div class="option-card" data-q="q3" data-val="C" onclick="selectOption(this)">
+            <div class="option-text">Not sure yet — I need to plant the seed before I can book anything</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button id="btn-build-plan" class="btn-pill" disabled onclick="buildPlan()">BUILD MY PLAN</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= SCREEN 3: ACTIVATION PLAN ================= -->
+  <section id="screen-plan" class="screen hidden">
+    <div class="nav-label">YOUR PLAN</div>
+    <div class="container">
+      
+      <div id="plan-container" class="plan-wrapper">
+        <!-- Dynamic content injected here via JS -->
+      </div>
+
+      <div class="mt-4">
+        <button class="btn-pill" onclick="navigateTo('screen-close')">NEXT &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= SCREEN 4: CLOSE ================= -->
+  <section id="screen-close" class="screen hidden">
+    <div class="nav-label">YOU'RE READY</div>
+    <div class="container" style="display: flex; flex-direction: column; min-height: calc(100vh - 11rem);">
+      <div style="margin: auto 0;">
+        <h2>YOUR TOOLS ARE READY.</h2>
+        <div class="subhead-italic">Everything you need is already built. Go use it.</div>
+        
+        <div class="btn-group">
+          <a href="https://ruxirad.github.io/shift-happens-brief/" target="_blank" class="btn-pill">OPEN THE FIELD GUIDE</a>
+          <a href="https://www.unifyconsulting.com/shift-happens/" target="_blank" class="btn-pill">READ THE EBOOK</a>
+        </div>
+        
+        <p class="text-muted mt-4">Questions or session support? Reach out via the Shift Happens Teams channel.</p>
+        
+        <div class="mt-4">
+          <button class="btn-pill btn-small" onclick="resetTool()">START OVER</button>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        SHIFT HAPPENS &middot; UNIFY CONSULTING &middot; 2026 &middot; INTERNAL USE ONLY
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================= JAVASCRIPT & LOGIC ================= -->
+  <script>
+    // State Tracking
+    const answers = { q1: null, q2: null, q3: null };
+
+    // Screen Management Navigation
+    function navigateTo(screenId) {
+      // Hide all screens
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.add('hidden');
+      });
+
+      // Show requested screen
+      const activeScreen = document.getElementById(screenId);
+      activeScreen.classList.remove('hidden');
+
+      // Scroll setup adjustments
+      window.scrollTo(0, 0);
+
+      // Handle screen-specific animations
+      if (screenId === 'screen-plan') {
+        setTimeout(() => {
+          document.getElementById('plan-container').classList.add('visible');
+        }, 50);
+      }
+    }
+
+    // Interactive Option Tapping
+    function selectOption(element) {
+      const question = element.getAttribute('data-q');
+      const val = element.getAttribute('data-val');
+
+      // Clear siblings
+      document.querySelectorAll(`[data-q="${question}"]`).forEach(card => {
+        card.classList.remove('selected');
+      });
+
+      // Select active card
+      element.classList.add('selected');
+      answers[question] = val;
+
+      // Validate completeness to enable button
+      const btnBuild = document.getElementById('btn-build-plan');
+      if (answers.q1 && answers.q2 && answers.q3) {
+        btnBuild.removeAttribute('disabled');
+      } else {
+        btnBuild.setAttribute('disabled', 'true');
+      }
+    }
+
+    // Dynamic Engine Matching Resolution
+    function buildPlan() {
+      const q2 = answers.q2;
+      const q3 = answers.q3;
+      let matchedScenario = 'PLANT'; // Default fallback
+
+      // Scenario Logic Tree Mapping
+      if (q2 === 'A' && q3 === 'A') {
+        matchedScenario = 'NOW';
+      } else if (q2 === 'B' || q3 === 'B') {
+        matchedScenario = 'BUILD';
+      } else if (q2 === 'C' || q3 === 'C') {
+        matchedScenario = 'PLANT';
+      }
+
+      renderScenarioCard(matchedScenario);
+      navigateTo('screen-plan');
+    }
+
+    // Dynamic UI Template Builder
+    function renderScenarioCard(scenario) {
+      const container = document.getElementById('plan-container');
+      let htmlContent = '';
+
+      if (scenario === 'NOW') {
+        htmlContent = `
+          <div class="scenario-header">
+            <span class="scenario-badge">🟡</span>
+            <h2>NOW — You have a live signal. Move this week.</h2>
+          </div>
+          <div class="subhead-italic">You've heard the words. Your client is already in the curve. This is your window — don't let it close.</div>
+          
+          <div class="plan-grid">
+            <div class="plan-timeline">
+              <div class="timeline-phase">
+                <div class="phase-title">THIS WEEK</div>
+                <div class="phase-content"><b>Book 30 minutes</b> with your client contact. Open with: "Before I show you something, I want to ask — when a transformation stalls in your experience, what is it usually about?" That question alone will tell you which article to open.</div>
+              </div>
+              <div class="timeline-phase">
+                <div class="phase-title">NEXT WEEK</div>
+                <div class="phase-content"><b>Run the session.</b> Open the Field Guide on screen. Go to The Change Curve first. Let the stage they're in do the work. Then move to When You Hear It and read the trigger phrase that matches what they said.</div>
+              </div>
+              <div class="timeline-phase">
+                <div class="phase-title">BEFORE YOU CLOSE</div>
+                <div class="phase-content">Paste the Field Guide link and ebook link in chat. Send a follow-up within 24 hours using the template in the Playbook (After the Session section).</div>
+              </div>
+            </div>
+            
+            <div class="plan-sidebar">
+              <div class="sidebar-block">
+                <h4>LEAD WITH THIS ARTICLE</h4>
+                <p>Use the Trigger Map in the Playbook to match their phrase to the right article. When in doubt, start with <b>Shift Happens, Daily</b> — it lands for every audience.</p>
+              </div>
+              <div class="sidebar-block">
+                <h4>YOUR TOOLS</h4>
+                <div class="btn-group">
+                  <a href="https://ruxirad.github.io/shift-happens-brief/" target="_blank" class="btn-pill btn-small">OPEN THE FIELD GUIDE</a>
+                  <a href="https://www.unifyconsulting.com/shift-happens/" target="_blank" class="btn-pill btn-small">READ THE EBOOK</a>
+                </div>
+              </div>
+              <div class="sidebar-block">
+                <h4>PLAYBOOK REFERENCE</h4>
+                <p><b>Full session script</b> &rarr; The 30-minute agenda — word for word section of the Shift Happens Client L&L Playbook.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (scenario === 'BUILD') {
+        htmlContent = `
+          <div class="scenario-header">
+            <span class="scenario-badge">🔵</span>
+            <h2>BUILD IT — You have the relationship. Set the stage.</h2>
+          </div>
+          <div class="subhead-italic">The opportunity is real but the moment isn't quite here yet. Your job this week is to create the opening.</div>
+          
+          <div class="plan-grid">
+            <div class="plan-timeline">
+              <div class="timeline-phase">
+                <div class="phase-title">THIS WEEK</div>
+                <div class="phase-content"><b>Send one article</b> to your client contact with a personal note. Don't say "we wrote an ebook." Say: "One of our consultants wrote about why smart people resist simple changes — it's a quick read and it's exactly what you described last time we talked." Match the article to the last thing they said using the Trigger Map in the Playbook.</div>
+              </div>
+              <div class="timeline-phase">
+                <div class="phase-title">NEXT WEEK</div>
+                <div class="phase-content"><b>Follow up</b> on the article. Ask one question: "Did anything in there resonate?" Their answer tells you whether to propose the session now or let it breathe another week.</div>
+              </div>
+              <div class="timeline-phase">
+                <div class="phase-title">BEFORE YOUR SESSION</div>
+                <div class="phase-content"><b>Book 30 minutes.</b> Invite 5–15 people — mix of levels if possible. Read the one article that matches their situation. Open the Field Guide and test that it loads. That is all the prep you need.</div>
+              </div>
+            </div>
+            
+            <div class="plan-sidebar">
+              <div class="sidebar-block">
+                <h4>LEAD WITH THIS ARTICLE</h4>
+                <p>Use the Trigger Map in the Playbook. If you haven't heard a specific phrase yet, start with <b>We Were Hired to Be People's People</b> — it opens the human side without requiring a specific pain point.</p>
+              </div>
+              <div class="sidebar-block">
+                <h4>YOUR TOOLS</h4>
+                <div class="btn-group">
+                  <a href="https://ruxirad.github.io/shift-happens-brief/" target="_blank" class="btn-pill btn-small">OPEN THE FIELD GUIDE</a>
+                  <a href="https://www.unifyconsulting.com/shift-happens/" target="_blank" class="btn-pill btn-small">READ THE EBOOK</a>
+                </div>
+              </div>
+              <div class="sidebar-block">
+                <h4>PLAYBOOK REFERENCE</h4>
+                <p><b>Warm-up approach</b> &rarr; Who should run a client lunch & learn + The All-In-Meter applied to client sessions sections of the Playbook.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        htmlContent = `
+          <div class="scenario-header">
+            <span class="scenario-badge">🟢</span>
+            <h2>PLANT IT — No window yet. Build one.</h2>
+          </div>
+          <div class="subhead-italic">You don't have a specific client in mind yet — or the timing isn't right. That's okay. The best sessions start weeks before they're booked.</div>
+          
+          <div class="plan-grid">
+            <div class="plan-timeline">
+              <div class="timeline-phase">
+                <div class="phase-title">THIS WEEK</div>
+                <div class="phase-content"><b>Read the ebook.</b> Pick one article that connects to something you're seeing across your accounts right now. You're not preparing a pitch — you're building instinct. When you've read it, you'll know which client it's for.</div>
+              </div>
+              <div class="timeline-phase">
+                <div class="phase-title">NEXT WEEK</div>
+                <div class="phase-content"><b>Share that article</b> with one person — a client, a colleague, or a team lead — with a one-line personal note. No ask attached. Just: "This made me think of what you mentioned about [topic]." That's the seed.</div>
+              </div>
+              <div class="timeline-phase">
+                <div class="phase-title">WHEN THE MOMENT COMES</div>
+                <div class="phase-content">You'll hear one of the trigger phrases. When you do, open the Field Guide &rarr; <b>When You Hear It</b>. It will tell you exactly what to say next.</div>
+              </div>
+            </div>
+            
+            <div class="plan-sidebar">
+              <div class="sidebar-block">
+                <h4>LEAD WITH THIS ARTICLE</h4>
+                <p>Start with whichever article connects to what you're seeing. If you're not sure, start with <b>The Real Reason Change Fails</b> — it's universally resonant and requires no specific client context to share.</p>
+              </div>
+              <div class="sidebar-block">
+                <h4>YOUR TOOLS</h4>
+                <div class="btn-group">
+                  <a href="https://ruxirad.github.io/shift-happens-brief/" target="_blank" class="btn-pill btn-small">OPEN THE FIELD GUIDE</a>
+                  <a href="https://www.unifyconsulting.com/shift-happens/" target="_blank" class="btn-pill btn-small">READ THE EBOOK</a>
+                </div>
+              </div>
+              <div class="sidebar-block">
+                <h4>PLAYBOOK REFERENCE</h4>
+                <p><b>Getting started</b> &rarr; Quick-start checklist + When to use which article — the trigger map sections of the Playbook.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = htmlContent;
+    }
+
+    // System State Factory Reset
+    function resetTool() {
+      answers.q1 = null;
+      answers.q2 = null;
+      answers.q3 = null;
+
+      // Reset DOM states
+      document.querySelectorAll('.option-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+      document.getElementById('btn-build-plan').setAttribute('disabled', 'true');
+      document.getElementById('plan-container').classList.remove('visible');
+      document.getElementById('plan-container').innerHTML = '';
+
+      // Return to base screen
+      navigateTo('screen-intro');
+    }
+  </script>
+</body>
+</html>
